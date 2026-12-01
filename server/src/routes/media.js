@@ -109,28 +109,50 @@ router.post("/", requireAdmin, (req, res) => {
 /* ----------------------------------------------------------------------------
    Médiathèque et service des fichiers
 ---------------------------------------------------------------------------- */
-// Liste (sans le contenu binaire) — pour la médiathèque de l'admin
+// Liste (sans le contenu binaire) — pour la médiathèque de l'admin, la plus récente d'abord.
+// Pour chaque média : son lien public (url), l'original (format et qualité d'import),
+// une vignette et un lien de téléchargement qui garde le nom d'origine du fichier.
 router.get("/", requireAdmin, async (_req, res) => {
   const docs = await col("media").all();
-  res.json(docs.map(({ _id, nom, type, taille, createdAt, provider, url }) => ({
-    _id, nom, type, taille, createdAt,
-    provider: provider || "db",
-    url: url || "/api/media/" + _id,
-  })));
+  const liste = docs.map(({ _id, nom, type, taille, createdAt, provider, url, resourceType, largeur, hauteur, duree }) => {
+    const video = resourceType === "video" || String(type || "").startsWith("video/");
+    const nuage = !!url && /^https:\/\/res\.cloudinary\.com\//.test(url);
+    const local = "/api/media/" + _id;
+    return {
+      _id, nom: nom || "media", type, taille: taille || 0, createdAt, video,
+      provider: provider || "db",
+      url: url || local,
+      original: nuage ? cloudinary.original(url) : url || local,
+      apercu: nuage ? cloudinary.vignette(url, video) : video ? null : url || local,
+      telechargement: nuage ? cloudinary.telechargement(url) : local + "?telecharger=1",
+      largeur: largeur || null, hauteur: hauteur || null, duree: duree || null,
+    };
+  });
+  liste.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  res.json(liste);
 });
+
+/** En-tête de téléchargement : nom ASCII de repli + nom exact en UTF-8 (RFC 6266). */
+function enPieceJointe(res, nom) {
+  const propre = String(nom || "media").replace(/[\r\n"\\/]+/g, "-");
+  const ascii = propre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "_");
+  res.set("Content-Disposition", `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(propre)}`);
+}
 
 router.get("/:id", async (req, res) => {
   const doc = await col("media").get(req.params.id);
   if (!doc) return res.status(404).json({ erreur: "Introuvable" });
+  const telecharger = req.query.telecharger !== undefined;
 
   // Média Cloudinary : on renvoie vers l'URL du CDN (anciens liens toujours valides)
-  if (doc.url && !doc.data) return res.redirect(302, doc.url);
+  if (doc.url && !doc.data) return res.redirect(302, telecharger ? cloudinary.telechargement(doc.url) : doc.url);
 
   const buf = Buffer.from(doc.data, "base64");
 
   res.set("Content-Type", doc.type);
   res.set("Cache-Control", "public, max-age=31536000, immutable");
   res.set("Accept-Ranges", "bytes");
+  if (telecharger) enPieceJointe(res, doc.nom);
 
   const range = req.headers.range;
   if (range) {

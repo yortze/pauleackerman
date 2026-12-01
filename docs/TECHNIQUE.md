@@ -48,6 +48,10 @@ registre, formules, avis clients, profil, à propos, et **Référencement** : bi
 (textes, profil, contenu, présence sur Google), aperçu du résultat Google, titre, description
 et mots-clés visés, validation Google Search Console, lien de la fiche Google.
 
+**Médiathèque** : toutes les photos et vidéos importées depuis l'espace pro (filtres, recherche),
+à télécharger une par une en qualité d'origine et sous leur nom d'origine, ou en lot dans une
+archive zip. Chaque champ média des formulaires a aussi son bouton « Télécharger ».
+
 **Réglages** : identité de marque, mot de passe, **double authentification**, thème, exclusion de
 ses propres visites, Google Agenda, **brief du matin**, **notifications et application**,
 **sauvegarde des données** (export JSON), état des alertes email et de l'équipe IA.
@@ -219,7 +223,14 @@ le JavaScript. La validation Search Console utilise la méthode « fichier HTML 
   (images en `f_auto,q_auto`). Sans Cloudinary, ils sont servis sur
   `/api/media/:id` (support des Range requests pour les vidéos sur iOS/Safari).
   Les anciens liens `/api/media/:id` restent valides : ils redirigent vers le CDN.
-- Supprimer un média depuis la médiathèque le supprime aussi sur Cloudinary.
+- Téléchargement des médias (`client/admin-medias.js`) : avec Cloudinary, le lien ajoute le
+  drapeau `fl_attachment` à l'URL d'origine (sans `f_auto,q_auto`) : Cloudinary renvoie le
+  fichier importé, sous son nom d'origine. Sans Cloudinary, `/api/media/:id?telecharger=1`
+  ajoute l'en-tête `Content-Disposition`. L'archive zip est préparée par le navigateur
+  (fichiers lus directement chez Cloudinary, qui autorise ces lectures, sans compression ni
+  passage par Vercel) : 4 Go au plus, confirmation demandée au-delà de 500 Mo.
+- `DELETE /api/media/:id` supprime aussi le fichier sur Cloudinary. La médiathèque n'a pas de
+  bouton de suppression : un média peut servir dans plusieurs contenus du site.
 - Connexion admin : JWT 12 h, mot de passe hashé bcrypt, double authentification facultative.
   Anti-bruteforce compté **en base** (collection `tentatives`) : 5 échecs en 10 min par IP ;
   au-delà de 60 échecs en une heure sur tout le site, une IP qui s'est déjà trompée attend.

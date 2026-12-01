@@ -194,6 +194,7 @@
     { id: "site/registre", label: "Registre", icone: "handshake" },
     { id: "site/formules", label: "Formules", icone: "tag" },
     { id: "site/avis", label: "Avis clients", icone: "quotes" },
+    { id: "medias", label: "Médiathèque", icone: "images" },
     { id: "profil", label: "Profil", icone: "user-circle" },
     { id: "apropos", label: "À propos", icone: "identification-card" },
     { id: "seo", label: "Référencement", icone: "google-logo" },

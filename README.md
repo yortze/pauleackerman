@@ -75,7 +75,7 @@ retrouve tout de suite et peut écrire à Paule sans quitter la page.
 - **Finances** : devis et factures en FCFA (PDF, acompte et solde, paiements Mobile Money ou virement), encaissé, à encaisser, retards et marge réelle par client
 - **Agenda** : disponibilités et rendez-vous pris depuis le site, ajoutés automatiquement à son Google Agenda avec les rappels
 - **Audience** : visites, sources, appareils, entonnoir de conversion, liens de suivi avec QR code. Statistiques anonymes, sans cookie et sans stocker d'IP.
-- **Mon site** : publications, vidéos, formules, avis clients et logo modifiables sans toucher au code, et une page **Référencement** (bilan noté sur 100, aperçu Google, Search Console)
+- **Mon site** : publications, vidéos, formules, avis clients et logo modifiables sans toucher au code, une page **Référencement** (bilan noté sur 100, aperçu Google, Search Console) et une **Médiathèque** pour retélécharger ses photos et vidéos en qualité d'origine, une par une ou en archive zip
 - **Brief du matin** : chaque jour vers 7 h, un email avec sa journée ; **notifications** sur son téléphone pour chaque demande, rendez-vous ou retour client
 
 **Pour ses clients, des pages sans compte** (lien unique) : valider les publications, remplir le brief de démarrage, laisser un avis, accepter un devis, lire le bilan du mois.

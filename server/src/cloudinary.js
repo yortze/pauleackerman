@@ -105,6 +105,22 @@ function optimized(url) {
   return String(url || "").replace("/upload/", "/upload/f_auto,q_auto/");
 }
 
+// Dérivés d'une URL enregistrée (éventuellement déjà en f_auto,q_auto)
+const UPLOAD = /\/upload\/(?:f_auto,q_auto\/)?/;
+/** Le fichier tel qu'il a été importé : format et qualité d'origine. */
+function original(url) {
+  return String(url || "").replace(UPLOAD, "/upload/");
+}
+/** Le fichier d'origine en téléchargement forcé, sous son nom d'origine (fl_attachment). */
+function telechargement(url) {
+  return String(url || "").replace(UPLOAD, "/upload/fl_attachment/");
+}
+/** Vignette carrée pour la médiathèque ; pour une vidéo, une image tirée de la première seconde. */
+function vignette(url, video) {
+  if (video) return String(url || "").replace(UPLOAD, "/upload/so_1,c_fill,w_400,h_400,q_auto/").replace(/\.[a-z0-9]+$/i, ".jpg");
+  return String(url || "").replace(UPLOAD, "/upload/c_fill,w_400,h_400,f_auto,q_auto/");
+}
+
 module.exports = {
   configured,
   resourceType,
@@ -113,6 +129,9 @@ module.exports = {
   destroy,
   verifyUpload,
   optimized,
+  original,
+  telechargement,
+  vignette,
   folder: CLOUDINARY_FOLDER,
   cloudName: CLOUDINARY_CLOUD_NAME,
 };
